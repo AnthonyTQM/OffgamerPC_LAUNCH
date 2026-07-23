@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using OffgamerPC_LAUNCH.Services;
+using Xunit;
 
 namespace OffgamerPC_LAUNCH.Tests
 {

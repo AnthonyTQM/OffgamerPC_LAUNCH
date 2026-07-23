@@ -218,6 +218,7 @@ namespace OffgamerPC_LAUNCH
         private readonly Handlers.EpicEaWebHandler _epicEaWebHandler;
         private readonly IGameLaunchFlowService _gameLaunchFlowService;
         private bool _domContentLoaded;
+        private CoreWebView2DevToolsProtocolEventReceiver? _webViewLogReceiver;
         private readonly object _gameScanLock = new();
         private Task<GameDetectionResult>? _gameScanTask;
         private readonly SemaphoreSlim _steamWorkflowLock = new(1, 1);
@@ -441,6 +442,20 @@ namespace OffgamerPC_LAUNCH
                 }
 
                 webView.CoreWebView2.WebMessageReceived += WebMessageReceived;
+                try
+                {
+                    await webView.CoreWebView2.CallDevToolsProtocolMethodAsync("Log.enable", "{}");
+                    _webViewLogReceiver = webView.CoreWebView2.GetDevToolsProtocolEventReceiver("Log.entryAdded");
+                    _webViewLogReceiver.DevToolsProtocolEventReceived += (_, args) =>
+                    {
+                        _launcherLogService.Log("webview-console", args.ParameterObjectAsJson);
+                    };
+                }
+                catch (Exception ex)
+                {
+                    _launcherLogService.Log("webview-console-error", $"No se pudo habilitar el logging de CDP: {ex.Message}");
+                }
+
                 webView.CoreWebView2.DOMContentLoaded += async (_, _) =>
                 {
                     _domContentLoaded = true;
@@ -1564,6 +1579,8 @@ namespace OffgamerPC_LAUNCH
             {
                 scanTask = GetOrCreateGameScanTask();
                 var result = await scanTask;
+
+                _launcherLogService?.LogRange("game-scan", result.Logs);
 
                 var settings = _launcherSettingsService.Load();
                 var steamPath = SteamPath ?? string.Empty;
