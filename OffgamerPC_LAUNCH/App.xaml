@@ -1,0 +1,8 @@
+<Application x:Class="OffgamerPC_LAUNCH.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:OffgamerPC_LAUNCH">
+    <Application.Resources>
+         
+    </Application.Resources>
+</Application>

@@ -1,0 +1,40 @@
+{
+  "catalogName": "OffgamerPC Downloadable Fixes",
+  "version": "2026.04.20",
+  "generatedAt": "2026-04-20T17:30:00Z",
+  "fixes": [
+    {
+      "id": "rdr2-es-latam",
+      "title": "Traduccion Espanol LATAM",
+      "gameName": "Red Dead Redemption 2",
+      "category": "translation",
+      "description": "Paquete de traduccion empaquetado como zip para copiarse sobre la raiz del juego.",
+      "version": "1.0.0",
+      "steamAppId": "1174180",
+      "downloadUrl": "https://cdn.example.com/offgamerpc/rdr2-es-latam-1.0.0.zip",
+      "sha256": "REEMPLAZAR_POR_SHA256_REAL",
+      "packageFormat": "zip",
+      "installSubdirectory": "",
+      "requiredRelativePaths": [
+        "RDR2.exe",
+        "x64"
+      ]
+    },
+    {
+      "id": "ac4-dxvk-compat",
+      "title": "Parche de Compatibilidad DXVK",
+      "gameName": "Assassin's Creed IV Black Flag",
+      "category": "compatibility",
+      "description": "Ejemplo de fix de compatibilidad legal distribuido desde un repositorio propio.",
+      "version": "2.3.1",
+      "steamAppId": "242050",
+      "downloadUrl": "https://cdn.example.com/offgamerpc/ac4-dxvk-compat-2.3.1.zip",
+      "sha256": "REEMPLAZAR_POR_SHA256_REAL",
+      "packageFormat": "zip",
+      "installSubdirectory": "",
+      "requiredRelativePaths": [
+        "AC4BFSP.exe"
+      ]
+    }
+  ]
+}

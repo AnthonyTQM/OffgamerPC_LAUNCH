@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es-419" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OffgamerPC Launcher</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=2.0.0">
+</head>
+<body>
+    <div id="appBackground" class="app-background"></div>
+    <div id="appBackgroundFade" class="app-background"></div>
+    <div class="app-background-overlay"></div>
+    <button class="top-clock" id="topClock" type="button" aria-label="Cambiar formato de hora" title="Cambiar formato de hora"></button>
+    <div class="app-container">
+        <div class="window-controls" aria-label="Controles de ventana">
+            <button class="window-control minimize" type="button" aria-label="Minimizar" title="Minimizar" onclick="windowControl('minimizeWindow')">
+                <svg width="10" height="10" viewBox="0 0 10 10"><line x1="1" y1="5" x2="9" y2="5" stroke="currentColor" stroke-width="1"/></svg>
+            </button>
+            <button class="window-control maximize" type="button" aria-label="Maximizar" title="Maximizar" onclick="windowControl('toggleMaximizeWindow')">
+                <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+            </button>
+            <button class="window-control close" type="button" aria-label="Cerrar" title="Cerrar" onclick="windowControl('closeWindow')">
+                <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2,2 L8,8 M8,2 L2,8" stroke="currentColor" stroke-width="1"/></svg>
+            </button>
+        </div>
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <img class="logo-wordmark" src="logo-wide.png?v=1.0.23" alt="OffgamerPC Launcher">
+                <span class="logo-caption">Centro de juego</span>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="top-bar is-visible" id="gamesTopBar">
+                <div class="top-bar-status">
+                    <span class="top-bar-mode-chip" id="topBarModeChip">Modo sin conexion</span>
+                    <span class="top-bar-status-text">Biblioteca local lista para revisar.</span>
+                </div>
+                <div class="top-bar-actions">
+                    <button class="header-action-btn secondary-header-action top-bar-refresh-btn" type="button" onclick="requestGames()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                            <path d="M21 3v6h-6"></path>
+                        </svg>
+                        Escanear ahora
+                    </button>
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" id="gamesSearch" placeholder="Buscar en tu biblioteca" oninput="filterGames()">
+                    </div>
+                </div>
+            </div>
+
+            <div class="views-container">
+                <!-- VIEW GAMES -->
+                <div id="viewGames" class="view-section active">
+                    <header class="games-header library-hero">
+                        <div class="library-hero-copy">
+                            <span class="section-kicker">Biblioteca local</span>
+                            <h1>Mi Biblioteca</h1>
+                            <p>Tus juegos instalados, cuentas asociadas y modo de inicio en una vista mas clara.</p>
+                        </div>
+                        <div class="library-hero-actions">
+                            <button class="header-action-btn" type="button" onclick="requestGames()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                                    <path d="M21 3v6h-6"></path>
+                                </svg>
+                                Actualizar biblioteca
+                            </button>
+                            <button class="header-action-btn secondary-header-action" type="button" onclick="switchView('accounts')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                Ver cuentas
+                            </button>
+                            <button class="header-action-btn buy-games-btn" type="button" onclick="openWebsite()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M6 2l1.5 4h9L18 2"></path>
+                                    <path d="M4 6h16l-1.5 14h-13L4 6z"></path>
+                                    <path d="M9 10v1a3 3 0 0 0 6 0v-1"></path>
+                                </svg>
+                                Comprar Juegos Aqui
+                            </button>
+                        </div>
+                        <div class="library-stats" id="libraryStats">
+                            <article class="library-stat-card">
+                                <span class="library-stat-label">Instalados</span>
+                                <strong class="library-stat-value">0</strong>
+                                <p class="library-stat-hint">Escanea Steam para cargar la biblioteca.</p>
+                            </article>
+                            <article class="library-stat-card">
+                                <span class="library-stat-label">Con cuenta</span>
+                                <strong class="library-stat-value">0</strong>
+                                <p class="library-stat-hint">Las cuentas asociadas quedan listas para iniciar.</p>
+                            </article>
+                            <article class="library-stat-card">
+                                <span class="library-stat-label">Pendientes</span>
+                                <strong class="library-stat-value">0</strong>
+                                <p class="library-stat-hint">Los juegos sin cuenta aun necesitan revision.</p>
+                            </article>
+                        </div>
+                    </header>
+
+                    <!-- Library platform selector tabs -->
+                    <div class="platform-tabs" id="libraryPlatformTabs">
+                        <button class="platform-tab active" data-platform="steam" onclick="selectLibraryPlatform('steam')">Steam</button>
+                        <button class="platform-tab" data-platform="epic" onclick="selectLibraryPlatform('epic')">Epic Games</button>
+                        <button class="platform-tab" data-platform="ea" onclick="selectLibraryPlatform('ea')">EA App</button>
+                    </div>
+
+                    <!-- Active Game Details container -->
+                    <div id="activeGameDetails" class="active-game-details" style="display: none;">
+                        <div class="active-game-backdrop"></div>
+                        <div class="active-game-content">
+                            <h2 id="activeGameTitle" class="active-game-title"></h2>
+                            <div class="active-game-meta" id="activeGameMeta">
+                                <span id="activeGameStatus" class="active-game-status"></span>
+                                <span id="activeGameProgress" class="active-game-progress"></span>
+                            </div>
+                            <div class="active-game-actions">
+                                <button id="btnPlayGame" class="launch-btn">Jugar / continuar</button>
+                                <button id="btnDenuvo" class="launch-btn secondary-btn">Primer inicio (Denuvo)</button>
+                                <button id="btnLinkAccount" class="launch-btn tertiary-btn">Vincular cuenta</button>
+                                <button id="btnDenuvoCooldown" class="launch-btn danger-btn" style="display: none;" onclick="reportActiveGameDenuvoCooldown()">Reportar bloqueo</button>
+                                <div id="denuvoCooldownBadge" class="cooldown-badge" style="display: none;">
+                                    <span>Bloqueo Denuvo:</span>
+                                    <span id="denuvoCooldownTime">24:00:00</span>
+                                    <button class="launch-btn secondary-btn compact-btn" onclick="clearActiveGameDenuvoCooldown()">Restablecer</button>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="detailsOfflineModeToggle">
+                                    <span class="slider"></span>
+                                    <span class="label-text">Modo sin conexion</span>
+                                </label>
+                            </div>
+                            <div class="active-game-savepath">
+                                <label>Ruta de guardado de partida</label>
+                                <div class="input-browse-group">
+                                    <input type="text" id="activeGameSavePathInput" class="settings-input" placeholder="No configurada" readonly>
+                                    <button class="launch-btn secondary-btn compact-btn" type="button" onclick="browseGameSavePath()">Examinar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="games-grid" id="gamesGrid"></div>
+
+                    <div class="empty-state" id="gamesEmptyState" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        <h3>No se encontraron juegos</h3>
+                        <p>No se detectaron juegos instalados en las carpetas locales de Steam.</p>
+                        <button class="launch-btn" onclick="requestGames()">Volver a escanear</button>
+                    </div>
+                </div>
+
+                <div id="viewAccounts" class="view-section">
+                    <header class="accounts-header">
+                        <div class="header-text">
+                            <h1>Inicio / Cuentas</h1>
+                            <p id="statusText">Selecciona una cuenta para iniciarla directamente en modo sin conexion.</p>
+                        </div>
+                        
+                        <div class="launch-options" id="launchOptions">
+                            <h3>Ajustes de inicio</h3>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="offlineModeToggle" checked>
+                                <span class="slider"></span>
+                                <span class="label-text">Modo sin conexion</span>
+                            </label>
+                        </div>
+                        
+                        <div class="accounts-header-actions">
+                            <button id="addAccountBtn" class="header-action-btn" type="button" onclick="openSteamAccountLogin()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M12 5v14"></path>
+                                    <path d="M5 12h14"></path>
+                                </svg>
+                                Añadir cuenta
+                            </button>
+                            <button class="header-action-btn buy-games-btn" type="button" onclick="openWebsite()">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M6 2l1.5 4h9L18 2"></path>
+                                    <path d="M4 6h16l-1.5 14h-13L4 6z"></path>
+                                    <path d="M9 10v1a3 3 0 0 0 6 0v-1"></path>
+                                </svg>
+                                Comprar Juegos Aqui
+                            </button>
+                        </div>
+                    </header>
+
+                    <!-- Accounts platform selector tabs -->
+                    <div class="platform-tabs" id="accountsPlatformTabs">
+                        <button class="platform-tab active" data-platform="steam" onclick="selectAccountsPlatform('steam')">Steam</button>
+                        <button class="platform-tab" data-platform="epic" onclick="selectAccountsPlatform('epic')">Epic Games</button>
+                        <button class="platform-tab" data-platform="ea" onclick="selectAccountsPlatform('ea')">EA App</button>
+                    </div>
+
+                    <div class="accounts-grid" id="accountsGrid"></div>
+
+                    <div class="accounts-grid" id="epicAccountsGrid" style="display: none;"></div>
+                    <div class="empty-state" id="epicAccountsEmptyState" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <h3>No se encontraron cuentas</h3>
+                        <p>Inicia sesion en Epic Games Launcher para que la cuenta sea recordada por el switcher.</p>
+                        <button class="launch-btn" onclick="openEpicAccountLogin()">Iniciar Sesion</button>
+                    </div>
+
+                    <div class="accounts-grid" id="eaAccountsGrid" style="display: none;"></div>
+                    <div class="empty-state" id="eaAccountsEmptyState" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <h3>No se encontraron cuentas</h3>
+                        <p>Inicia sesion en EA App para que la cuenta sea recordada por el switcher.</p>
+                        <button class="launch-btn" onclick="openEaAccountLogin()">Iniciar Sesion</button>
+                    </div>
+                </div>
+
+                <!-- Stub views for backward compatibility navigation -->
+                <div id="viewEpic" class="view-section" style="display: none;"></div>
+                <div id="viewEa" class="view-section" style="display: none;"></div>
+
+            <div id="viewSettings" class="view-section">
+                <header class="accounts-header settings-view-header">
+                    <div class="header-text">
+                        <h1>Ajustes</h1>
+                        <p>Opciones de bandeja, arranque automatico y cambio rapido.</p>
+                    </div>
+                </header>
+
+                <div class="settings-grid">
+                    <section class="settings-card">
+                        <div class="settings-card-header">
+                            <h3>Bandeja del sistema</h3>
+                            <p>Configura como trabaja OffgamerPC Launcher cuando sigue activo en segundo plano.</p>
+                        </div>
+
+                        <div class="settings-option">
+                            <div class="settings-copy">
+                                <strong>Habilitar bandeja</strong>
+                                <span>Activa el icono persistente y el cambio rapido desde la bandeja.</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settingEnableTray" onchange="saveSettingsFromForm()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-option" id="settingCloseToTrayRow">
+                            <div class="settings-copy">
+                                <strong>Cerrar a bandeja</strong>
+                                <span>Al cerrar la ventana principal, la app sigue ejecutandose en segundo plano.</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settingCloseToTray" onchange="saveSettingsFromForm()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-option">
+                            <div class="settings-copy">
+                                <strong>Iniciar con Windows</strong>
+                                <span>Registra el launcher para abrirse automaticamente al iniciar sesion.</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settingStartWithWindows" onchange="saveSettingsFromForm()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-option" id="settingStartMinimizedRow">
+                            <div class="settings-copy">
+                                <strong>Arrancar minimizado a la bandeja</strong>
+                                <span>Aplica cuando la app se abre automaticamente con Windows.</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settingStartMinimizedToTray" onchange="saveSettingsFromForm()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-option settings-select-row">
+                            <div class="settings-copy">
+                                <strong>Cuentas rapidas en bandeja</strong>
+                                <span>Cuantas cuentas mostrar en el menu de cambio rapido.</span>
+                            </div>
+                            <select id="settingTrayQuickAccountCount" class="settings-select" onchange="saveSettingsFromForm()">
+                                <option value="3">3</option>
+                                <option value="5">5</option>
+                                <option value="8">8</option>
+                                <option value="10">10</option>
+                            </select>
+                        </div>
+
+
+                        <div class="settings-option settings-select-row">
+                            <div class="settings-copy">
+                                <strong>Espera de Activacion Denuvo (segundos)</strong>
+                                <span>Tiempo maximo de espera para detectar el ticket de Denuvo.</span>
+                            </div>
+                            <input type="number" id="settingDenuvoDelay" class="settings-select" style="width: 80px; text-align: center;" min="5" max="120" value="10" onchange="saveSettingsFromForm()">
+                        </div>
+                    </section>
+                    
+                    <section class="settings-card">
+                        <div class="settings-card-header">
+                            <h3>Cuentas Externas (Epic & EA)</h3>
+                            <p>Activa los switchers y configura las rutas de instalacion para las plataformas adicionales.</p>
+                        </div>
+
+                        <!-- Epic Games Toggle -->
+                        <div class="settings-option">
+                            <div class="settings-copy">
+                                <strong>Habilitar Epic Games Switcher</strong>
+                                <span>Muestra Epic Games en el panel de navegacion lateral.</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settingEnableEpicSwitcher" onchange="saveSettingsFromForm()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Epic Games Path Input -->
+                        <div class="settings-option settings-input-row" id="settingEpicPathRow">
+                            <div class="settings-copy">
+                                <strong>Ruta de Epic Games Launcher</strong>
+                                <span>Directorio raiz o ejecutable (EpicGamesLauncher.exe) para lanzar la aplicacion.</span>
+                            </div>
+                            <div class="input-browse-group">
+                                <input type="text" id="settingEpicPath" class="settings-input" placeholder="No detectado" readonly>
+                                <button class="launch-btn secondary-btn compact-btn" type="button" onclick="browseEpicPath()">Examinar</button>
+                            </div>
+                        </div>
+
+                        <!-- EA App Toggle -->
+                        <div class="settings-option">
+                            <div class="settings-copy">
+                                <strong>Habilitar EA App Switcher</strong>
+                                <span>Muestra EA App en el panel de navegacion lateral.</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settingEnableEaSwitcher" onchange="saveSettingsFromForm()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- EA App Path Input -->
+                        <div class="settings-option settings-input-row" id="settingEaPathRow">
+                            <div class="settings-copy">
+                                <strong>Ruta de EA App Launcher</strong>
+                                <span>Directorio raiz o ejecutable (EADesktop.exe) para lanzar la aplicacion.</span>
+                            </div>
+                            <div class="input-browse-group">
+                                <input type="text" id="settingEaPath" class="settings-input" placeholder="No detectado" readonly>
+                                <button class="launch-btn secondary-btn compact-btn" type="button" onclick="browseEaPath()">Examinar</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-card">
+                        <div class="settings-card-header">
+                            <h3>Copias de Seguridad (Steam VDF)</h3>
+                            <p>Administra y restaura los respaldos automáticos de loginusers.vdf y config.vdf.</p>
+                        </div>
+                        <div class="settings-option settings-select-row">
+                            <div class="settings-copy">
+                                <strong>Restaurar punto de control</strong>
+                                <span>Selecciona un respaldo anterior para restablecer el estado de las cuentas.</span>
+                            </div>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <select id="settingVdfBackups" class="settings-select" style="min-width: 200px;">
+                                    <option value="">Cargando respaldos...</option>
+                                </select>
+                                <button class="action-btn" type="button" onclick="restoreSelectedVdfBackup()" style="padding: 8px 12px; font-size: 12px;">Restaurar</button>
+                            </div>
+                        </div>
+
+                        <!-- Destino Global de Copia de Seguridad -->
+                        <div class="settings-option settings-input-row">
+                            <div class="settings-copy">
+                                <strong>Destino Global de Respaldos de Partidas</strong>
+                                <span>Ruta para almacenar las copias de seguridad de las partidas guardadas.</span>
+                            </div>
+                            <div class="input-browse-group">
+                                <input type="text" id="settingGlobalBackupDestination" class="settings-input" placeholder="Por defecto: backups/gamesaves" readonly>
+                                <button class="launch-btn secondary-btn compact-btn" type="button" onclick="browseGlobalBackupDestination()">Examinar</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-card">
+                        <div class="settings-card-header">
+                            <h3>Sincronización de Respaldos en Nube y Red</h3>
+                            <p>Configura la sincronización automática de tus copias de seguridad de Steam VDF y Userdata.</p>
+                        </div>
+
+                        <!-- Habilitar Auto-Sync -->
+                        <div class="settings-option">
+                            <div class="settings-copy">
+                                <strong>Activar Sincronización Automática</strong>
+                                <span>Envía los respaldos generados de forma automática al destino configurado.</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settingBackupSyncEnabled" onchange="saveBackupSyncConfigFromForm()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Proveedor/Destino -->
+                        <div class="settings-option settings-select-row">
+                            <div class="settings-copy">
+                                <strong>Destino Principal de Respaldo</strong>
+                                <span>Selecciona la nube o almacenamiento local de red para sincronizar.</span>
+                            </div>
+                            <select id="settingBackupSyncProvider" class="settings-select" onchange="toggleBackupSyncProviderFields(); saveBackupSyncConfigFromForm();">
+                                <option value="gdrive">Google Drive</option>
+                                <option value="local_nas">Carpeta Local / NAS</option>
+                            </select>
+                        </div>
+
+                        <!-- Ruta Local / NAS -->
+                        <div class="settings-option settings-input-row" id="settingBackupSyncLocalPathRow">
+                            <div class="settings-copy">
+                                <strong>Ruta Local o Red (NAS)</strong>
+                                <span>Directorio donde se guardarán los archivos zip sincronizados.</span>
+                            </div>
+                            <div class="input-browse-group">
+                                <input type="text" id="settingBackupSyncLocalPath" class="settings-input" placeholder="Ej. D:\Respaldos" readonly>
+                                <button class="launch-btn secondary-btn compact-btn" type="button" onclick="browseBackupSyncLocalPath()">Examinar</button>
+                            </div>
+                        </div>
+
+                        <!-- Google Drive Sign-In Button -->
+                        <div class="settings-option gdrive-field" id="settingBackupSyncOAuthRow">
+                            <div class="settings-copy">
+                                <strong>Vincular Google Drive</strong>
+                                <span>Conecta tu cuenta de Google de forma interactiva y segura.</span>
+                            </div>
+                            <button class="launch-btn" type="button" onclick="startBackupSyncOAuth()" style="padding: 10px 18px; margin-top: 0;">Vincular Cuenta</button>
+                        </div>
+
+                        <!-- Mostrar Ajustes Avanzados -->
+                        <div class="settings-option gdrive-field">
+                            <div class="settings-copy">
+                                <strong>Mostrar Ajustes Avanzados</strong>
+                                <span>Permite personalizar Client ID, Client Secret o ingresar un Refresh Token manual.</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="settingBackupSyncShowAdvanced" onchange="toggleBackupSyncProviderFields()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Google Drive Credentials -->
+                        <div class="settings-option settings-input-row gdrive-field advanced-sync-field">
+                            <div class="settings-copy">
+                                <strong>Google Drive Client ID</strong>
+                                <span>ID de cliente de tu aplicación OAuth2 de Google.</span>
+                            </div>
+                            <input type="text" id="settingBackupSyncClientId" class="settings-input" onchange="saveBackupSyncConfigFromForm()" placeholder="Client ID">
+                        </div>
+
+                        <div class="settings-option settings-input-row gdrive-field advanced-sync-field">
+                            <div class="settings-copy">
+                                <strong>Google Drive Client Secret</strong>
+                                <span>Secret de cliente de tu aplicación OAuth2 de Google.</span>
+                            </div>
+                            <input type="password" id="settingBackupSyncClientSecret" class="settings-input" onchange="saveBackupSyncConfigFromForm()" placeholder="Client Secret">
+                        </div>
+
+                        <div class="settings-option settings-input-row gdrive-field advanced-sync-field">
+                            <div class="settings-copy">
+                                <strong>Google Drive Refresh Token</strong>
+                                <span>Token de actualización (refresh token) obtenido del flujo OAuth2.</span>
+                            </div>
+                            <input type="password" id="settingBackupSyncRefreshToken" class="settings-input" onchange="saveBackupSyncConfigFromForm()" placeholder="Refresh Token">
+                        </div>
+
+                        <div class="settings-option settings-input-row gdrive-field">
+                            <div class="settings-copy">
+                                <strong>ID de Carpeta en Google Drive (Opcional)</strong>
+                                <span>ID de carpeta destino. Si está vacío, creará la carpeta "OffgamerPC_Launcher_Backups".</span>
+                            </div>
+                            <input type="text" id="settingBackupSyncFolderId" class="settings-input" onchange="saveBackupSyncConfigFromForm()" placeholder="ID de Carpeta">
+                        </div>
+
+                        <!-- Test Connection Row -->
+                        <div class="settings-option settings-option-last">
+                            <div class="settings-copy">
+                                <strong>Prueba de Conexión</strong>
+                                <span>Verifica la comunicación con tu destino de respaldos seleccionado.</span>
+                            </div>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <span id="settingBackupSyncStatusLabel" class="sync-status-label">Sin probar</span>
+                                <div id="settingBackupSyncSpinner" class="spin sync-status-spinner" style="display: none;"></div>
+                                <button class="action-btn" type="button" onclick="testBackupSyncConnection()">Probar conexión</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-card">
+                        <div class="settings-card-header">
+                            <h3>Actualizaciones</h3>
+                            <p>Busca versiones estables publicadas oficialmente por OffgamerPC.</p>
+                        </div>
+                        <div class="settings-option settings-option-last">
+                            <div class="settings-copy">
+                                <strong id="settingCurrentVersion">Version instalada</strong>
+                                <span id="settingUpdateStatus">Comprobando estado...</span>
+                                <progress id="settingUpdateProgress" value="0" max="100" style="display: none; width: 100%; margin-top: 8px;"></progress>
+                            </div>
+                            <button id="settingCheckUpdatesButton" class="action-btn" type="button" onclick="checkForUpdates()">
+                                Buscar actualizaciones
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+                <div id="viewSolutions" class="view-section">
+                <header class="accounts-header ubisoft-header">
+                    <div class="header-text">
+                        <h1>Soluciones</h1>
+                        <p>Centraliza soluciones y parches integrados del launcher sin sacar el flujo a scripts externos.</p>
+                    </div>
+                    <div class="accounts-header-actions">
+                        <button class="header-action-btn" type="button" onclick="refreshSolutions()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                                <path d="M21 3v6h-6"></path>
+                            </svg>
+                            Actualizar panel
+                        </button>
+                    </div>
+                </header>
+
+                <div class="solutions-shell">
+                    <div class="solutions-tab-bar">
+                        <button class="solutions-tab-btn" id="solutionsTabBypass" type="button" onclick="switchSolutionsTab('bypass')">Solucion Ubisoft</button>
+                        <button class="solutions-tab-btn active" id="solutionsTabRd2" type="button" onclick="switchSolutionsTab('rd2')">Red Dead Redemption 2</button>
+
+                        <button class="solutions-tab-btn" id="solutionsTabPatch" type="button" onclick="switchSolutionsTab('patch')">Assassin's Creed 1</button>
+                    </div>
+
+                    <section class="solution-panel cinematic-panel" id="solutionsPanelBypass">
+                        <!-- Warning banner for disabled Windows Firewall -->
+                        <div class="ubisoft-firewall-warning" id="ubisoftFirewallWarning" style="display: none;">
+                            <div class="ubisoft-firewall-warning-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                            </div>
+                            <div class="ubisoft-firewall-warning-content">
+                                <h4>Advertencia de Seguridad</h4>
+                                <p>El Firewall de Windows esta desactivado. Activalo para permitir el bloqueo de Ubisoft Connect.</p>
+                            </div>
+                        </div>
+
+                        <div class="cinematic-game-card">
+                            <div class="cinematic-game-card-bg" style="background-image: url('https://cdn.akamai.steamstatic.com/steam/apps/359550/page_bg_generated_v6b.jpg'); background-position: center;"></div>
+                            
+                            <!-- Red stars pattern at the bottom of the image, as seen in the mockup -->
+                            <div class="cinematic-stars-overlay"></div>
+                            
+                            <!-- Simple gradient overlay -->
+                            <div class="cinematic-gradient-overlay"></div>
+
+                            <div class="cinematic-content-area">
+                                <div class="cinematic-text-block">
+                                    <div class="cinematic-label">SOLUCION UBISOFT OFFLINE:</div>
+                                    <div class="cinematic-methods">
+                                        <div class="cinematic-method-item">
+                                            Estado: <span id="ubisoftBannerPill" class="solution-state-pill">Comprobando</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="cinematic-button-row">
+                                    <button class="cinematic-apply-btn" id="ubisoftActivateButton" type="button" onclick="activateUbisoftOffline()">Activar</button>
+                                    <button class="cinematic-apply-btn secondary" id="ubisoftRestoreButton" type="button" onclick="restoreUbisoftConnection()">Desactivar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Config fields integrados y ocultos para que el C# funcione sin cambios -->
+                        <div style="display: none;">
+                            <textarea id="ubisoftTitlePatterns"></textarea>
+                            <textarea id="ubisoftProcessPatterns"></textarea>
+                            <input type="checkbox" id="ubisoftAutoRestoreOnClose" checked>
+                            <input id="ubisoftMonitorInterval" type="number" value="5">
+                        </div>
+                    </section>
+
+                    <section class="solution-panel active cinematic-panel" id="solutionsPanelRd2">
+                        <div class="cinematic-game-card">
+                            <div class="cinematic-game-card-bg" style="background-image: url('https://cdn.akamai.steamstatic.com/steam/apps/1174180/page_bg_generated_v6b.jpg'); background-position: center;"></div>
+                            
+                            <!-- Red stars pattern at the bottom of the image, as seen in the mockup -->
+                            <div class="cinematic-stars-overlay"></div>
+                            
+                            <!-- Simple gradient overlay -->
+                            <div class="cinematic-gradient-overlay"></div>
+
+                            <div class="cinematic-content-area cinematic-actions-only">
+                                <div class="cinematic-text-block">
+                                    <div class="cinematic-label">Método de inicio</div>
+                                    <div class="cinematic-methods">
+                                        <div class="cinematic-method-item">
+                                            Steam: <span class="cinematic-method-cross">No</span>
+                                        </div>
+                                        <div class="cinematic-method-item">
+                                            Ejecutable: <span class="cinematic-method-check">Sí</span>
+                                        </div>
+                                    </div>
+                                    <div class="cinematic-label cinematic-label-spaced">Requisitos</div>
+                                </div>
+                                
+                                <button class="cinematic-apply-btn" id="rd2SolutionApplyButton" type="button" onclick="applyRd2Solution()">Aplicar solución</button>
+                                
+                                <div class="download-progress-container" id="progress-container-rdr2-es-latam" style="display: none; margin-top: 15px; width: 100%;">
+                                    <div class="download-progress-bar">
+                                        <div class="download-progress-fill" id="progress-fill-rdr2-es-latam"></div>
+                                    </div>
+                                    <div class="download-progress-text" id="progress-text-rdr2-es-latam">0% (0 / 0 MB)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Config fields integrados y ocultos para que el C# funcione sin cambios -->
+                        <div style="display: none;">
+                            <input id="rd2SolutionGameDir" type="text" value="">
+                            <input id="rd2SolutionPackagedSourceDir" type="text" value="">
+                            <input type="checkbox" id="rd2SolutionCreateBackup" checked>
+                        </div>
+                    </section>
+
+
+                    <section class="solution-panel cinematic-panel" id="solutionsPanelPatch">
+                        <div class="cinematic-game-card">
+                            <div class="cinematic-game-card-bg" style="background-image: url('https://cdn.akamai.steamstatic.com/steam/apps/15100/page_bg_generated_v6b.jpg'); background-position: top center;"></div>
+                            
+                            <!-- Red stars pattern at the bottom of the image, as seen in the mockup -->
+                            <div class="cinematic-stars-overlay"></div>
+                            
+                            <!-- Simple gradient overlay -->
+                            <div class="cinematic-gradient-overlay"></div>
+
+                            <div class="cinematic-content-area">
+                                <div class="cinematic-text-block">
+                                    <div class="cinematic-label cinematic-label-title">Corrección para Assassin's Creed</div>
+                                </div>
+                                <div class="cinematic-button-row">
+                                    <button class="cinematic-apply-btn" id="ac1PatchApplyButton" type="button" onclick="applyAc1Patch()">Activar</button>
+                                    <button class="cinematic-apply-btn secondary" id="ac1PatchUndoButton" type="button" onclick="undoAc1Patch()">Desactivar</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Config fields integrados y ocultos para que el C# funcione sin cambios -->
+                        <div style="display: none;">
+                            <input id="ac1PatchGameDir" type="text" value="">
+                            <input type="checkbox" id="ac1PatchApplyHostsFix" checked>
+                            <input type="checkbox" id="ac1PatchPatchExecutables" checked>
+                        </div>
+                    </section>
+                </div>
+            </div>
+            </div>
+            
+        </main>
+        
+        <!-- BOTTOM DOCK -->
+        <nav class="bottom-dock">
+            <button class="nav-item active" id="navGames" type="button" aria-label="Biblioteca" title="Biblioteca" onclick="switchView('games')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                <span>Biblioteca</span>
+            </button>
+            <button class="nav-item" id="navAccounts" type="button" aria-label="Cuentas" title="Cuentas" onclick="switchView('accounts')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Cuentas</span>
+            </button>
+            <button class="nav-item" id="navEpicSwitcher" type="button" aria-label="Epic Games" title="Epic Games" onclick="switchView('epic')" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 12h4m-2-2v4m5-2a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm4 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-7-6h6a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"></path>
+                </svg>
+                <span>Epic Games</span>
+            </button>
+            <button class="nav-item" id="navEaSwitcher" type="button" aria-label="EA App" title="EA App" onclick="switchView('ea')" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                </svg>
+                <span>EA App</span>
+            </button>
+            <button class="nav-item" id="navSolutions" type="button" aria-label="Soluciones" title="Soluciones" onclick="switchView('solutions')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                    <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                    <path d="M4 22h16"></path>
+                    <path d="M10 14.66V17c0 .55-.45 1-1 1H4v2h16v-2h-5c-.55 0-1-.45-1-1v-2.34"></path>
+                    <path d="M12 2a6 6 0 0 1 6 6v5a6 6 0 0 1-12 0V8a6 6 0 0 1 6-6z"></path>
+                </svg>
+                <span>Soluciones</span>
+            </button>
+            <button class="nav-item" id="navSettings" type="button" aria-label="Ajustes" title="Ajustes" onclick="switchView('settings')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 8.91 4.6H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c0 .64.38 1.22.97 1.48.2.09.41.14.63.14H21a2 2 0 0 1 0 4h-.09c-.22 0-.43.05-.63.14-.59.26-.97.84-.97 1.48z"></path></svg>
+                <span>Ajustes</span>
+            </button>
+            <button class="nav-item" id="navExit" type="button" aria-label="Salir" title="Salir" onclick="closeWindow()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                    <line x1="12" y1="2" x2="12" y2="12"></line>
+                </svg>
+                <span>Salir</span>
+            </button>
+        </nav>
+    </div>
+
+    <div id="accountModal" class="modal-overlay" style="display: none;">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+            <h3 id="accountModalTitle">Asignar cuenta de Steam</h3>
+            <p id="accountModalDescription">Selecciona que cuenta es la duena directa de este juego.</p>
+            <div class="modal-accounts" id="modalAccountsList"></div>
+            <div class="modal-actions">
+                <button class="launch-btn secondary-btn" onclick="closeAccountModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="repairModal" class="modal-overlay" style="display: none;">
+        <div class="modal support-modal" role="dialog" aria-modal="true" aria-labelledby="repairModalTitle">
+            <h3 id="repairModalTitle">Soporte de cuenta</h3>
+            <p id="repairModalDescription">Elige el nivel de reparacion que quieres ejecutar.</p>
+            <div class="support-actions">
+                <button class="launch-btn support-btn" onclick="runRepair('basic')">Reparacion basica</button>
+                <button class="launch-btn support-btn secondary-btn" onclick="runRepair('intermediate')">Reparacion intermedia</button>
+                <button class="launch-btn support-btn secondary-btn danger-btn" onclick="runRepair('deep')">Reparacion profunda</button>
+                <button class="launch-btn support-btn tertiary-btn" onclick="clearLauncherCache()">Limpiar cache de la app</button>
+            </div>
+            <div class="modal-actions">
+                <button class="launch-btn secondary-btn" onclick="closeRepairModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameDataModal" class="modal-overlay" style="display: none;">
+        <div class="modal support-modal" role="dialog" aria-modal="true" aria-labelledby="gameDataModalTitle">
+            <h3 id="gameDataModalTitle">Datos guardados</h3>
+            <p id="gameDataModalDescription">Administra respaldo, restauracion y copia de userdata por juego.</p>
+            <div class="support-actions">
+                <button class="launch-btn support-btn" onclick="backupGameUserData()">Respaldar userdata</button>
+                <button class="launch-btn support-btn secondary-btn" onclick="restoreGameUserData()">Restaurar ultimo respaldo</button>
+                <button class="launch-btn support-btn tertiary-btn" onclick="openCopyGameUserDataSelector()">Copiar desde otra cuenta</button>
+            </div>
+            <div class="modal-actions">
+                <button class="launch-btn secondary-btn" onclick="closeGameDataModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time native event logs console drawer -->
+    <div class="log-console-drawer" id="logConsoleDrawer">
+        <div class="log-console-header" onclick="toggleLogConsole()">
+            <span>Consola de Logs (Tiempo Real)</span>
+            <button class="log-console-toggle-btn" id="logConsoleToggleBtn">&#9650;</button>
+        </div>
+        <div class="log-console-body" id="logConsoleBody">
+            <div class="log-console-content" id="logConsoleContent"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Accion completada</div>
+    <script>
+        // Mantiene la vista web previsualizable fuera de WebView2 sin alterar el puente nativo.
+        window.chrome = window.chrome || {};
+        window.chrome.webview = window.chrome.webview || {
+            addEventListener: function () {},
+            postMessage: function () {}
+        };
+    </script>
+    <script src="script.js?v=2.0.0"></script>
+    <script>
+        function closeWindow() {
+            windowControl('closeWindow');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+name: Publicar actualizacion
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: OffgamerPC_LAUNCH
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: OffgamerPC_LAUNCH/global.json
+
+      - name: Validar version de la etiqueta
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          [xml]$project = Get-Content -Raw ./OffgamerPC_LAUNCH.csproj
+          $projectVersion = $project.SelectSingleNode("/Project/PropertyGroup/Version").InnerText
+          if ($env:RELEASE_TAG -ne "v$projectVersion") {
+              throw "La etiqueta $env:RELEASE_TAG no coincide con la version $projectVersion del proyecto."
+          }
+
+      - name: Ejecutar pruebas
+        run: ./tools/ci.ps1
+
+      - name: Generar MSI y portable
+        env:
+          UPDATE_REPOSITORY_URL: https://github.com/${{ github.repository }}
+        run: |
+          ./tools/build-installer.ps1 -UpdateRepositoryUrl $env:UPDATE_REPOSITORY_URL
+          ./tools/build-portable.ps1 -UpdateRepositoryUrl $env:UPDATE_REPOSITORY_URL
+
+      - name: Generar huellas SHA-256
+        run: |
+          $files = Get-ChildItem ./artifacts -Recurse -File |
+              Where-Object { $_.Extension -in @(".msi", ".zip") }
+          foreach ($file in $files) {
+              $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+              [System.IO.File]::WriteAllText(
+                  "$($file.FullName).sha256",
+                  "$hash  $($file.Name)`n",
+                  [System.Text.UTF8Encoding]::new($false))
+          }
+
+      - name: Publicar GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $releaseFiles = Get-ChildItem ./artifacts -Recurse -File |
+              Where-Object { $_.Extension -in @(".msi", ".zip", ".sha256") } |
+              ForEach-Object { $_.FullName }
+          if ($releaseFiles.Count -eq 0) {
+              throw "No se generaron archivos para publicar."
+          }
+          gh release create $env:RELEASE_TAG $releaseFiles `
+              --title "OffgamerPC Launcher $env:RELEASE_TAG" `
+              --generate-notes `
+              --verify-tag

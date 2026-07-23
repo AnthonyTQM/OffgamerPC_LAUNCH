@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <ApplicationIcon>wwwroot\icon_cropped.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>OffgamerPC Launcher</AssemblyName>
+    <AssemblyTitle>OffgamerPC Launcher</AssemblyTitle>
+    <Version>1.0.14</Version>
+    <AssemblyVersion>1.0.14.0</AssemblyVersion>
+    <FileVersion>1.0.14.0</FileVersion>
+    <Company>OffgamerPC</Company>
+    <Product>OffgamerPC Launcher</Product>
+    <Description>Game Launcher and Solution Manager</Description>
+    <Copyright>Copyright © OffgamerPC</Copyright>
+    <PublishDir>..\Offgamer Launcher\</PublishDir>
+    <UpdateRepositoryUrl Condition="'$(UpdateRepositoryUrl)' == ''">https://github.com/AnthonyTQM/OffgamerPC_LAUNCH</UpdateRepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="UpdateRepositoryUrl" Value="$(UpdateRepositoryUrl)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Gameloop.Vdf" Version="0.6.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.6" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.6" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3856.49" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Tests\**\*.cs" />
+    <None Remove="Tests\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="wwwroot\**"
+             Exclude="wwwroot\index_backup.html;wwwroot\new_styles.css;wwwroot\rewrite.js;wwwroot\rewrite.py;wwwroot\update_assets.js">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="BundledSolutions\Rd2\**\*">
+      <Link>BundledSolutions\Rd2\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <TargetPath>BundledSolutions\Rd2\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- Limpiar también carpetas adicionales generadas por compilaciones previas en Clean target -->
+  <Target Name="CleanExtraFolders" AfterTargets="Clean">
+    <RemoveDir Directories="$(ProjectDir)build" Condition="Exists('$(ProjectDir)build')" />
+    <RemoveDir Directories="$(ProjectDir)..\Publish" Condition="Exists('$(ProjectDir)..\Publish')" />
+  </Target>
+</Project>

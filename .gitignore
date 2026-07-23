@@ -1,0 +1,35 @@
+# Datos privados y estado generado por cada usuario
+**/backups/
+**/*.vdf
+**/launcher-settings.json
+**/.env
+**/.env.*
+**/*secrets*.json
+**/*.pfx
+**/*.p12
+**/*.pem
+**/*.key
+
+# Archivos de compilacion y paquetes publicables
+**/[Bb]in/
+**/[Oo]bj/
+**/[Oo]ut/
+**/build/
+**/artifacts/
+**/Installer/publish/
+**/Installer/GeneratedFiles.wxs
+**/*.msi
+**/*.zip
+**/*.rar
+**/*.log
+
+# Configuracion local de herramientas
+.agents/
+.codex/
+.vs/
+.vscode/
+**/*.user
+**/*.suo
+**/*.userosscache
+**/*.sln.docstates
+**/.dotnet-home/

@@ -1,0 +1,15 @@
+{
+  "title": "Traduccion Espanol LATAM",
+  "gameName": "Red Dead Redemption 2",
+  "version": "1.0.0",
+  "category": "translation",
+  "description": "Ejemplo de metadata para un fix descargable publicado por OffgamerPC.",
+  "steamAppId": "1174180",
+  "installSubdirectory": "",
+  "downloadUrl": "https://github.com/AnthonyTQM/offgamerpc-fixes/releases/download/v1/rdr2-es-latam-1.0.0.zip",
+  "sha256": "E9D81F82BB3A23F4EEEF0BA4540425FFCE2154A2037AF018F01CAAE7FF5CE297",
+  "requiredRelativePaths": [
+    "RDR2.exe",
+    "x64"
+  ]
+}

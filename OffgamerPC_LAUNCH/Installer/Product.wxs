@@ -1,0 +1,38 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package
+    Name="OffgamerPC Launcher"
+    Manufacturer="OffgamerPC"
+    Version="$(var.InstallerVersion)"
+    UpgradeCode="a451caa7-1480-40c4-b527-420405ef2bd4"
+    Language="1033"
+    Scope="perMachine"
+    InstallerVersion="500">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="LauncherIcon.ico" SourceFile="..\wwwroot\icon_cropped.ico" />
+    <Property Id="ARPPRODUCTICON" Value="LauncherIcon.ico" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="OffgamerPC Launcher">
+        <Component Id="LauncherExecutableComponent" Guid="938e77f5-b5a9-45bf-9fb9-edd352cd604f" Bitness="always64">
+          <File Id="LauncherExecutable" Source="$(var.PublishDir)\OffgamerPC Launcher.exe" KeyPath="yes">
+            <Shortcut
+              Id="LauncherStartMenuShortcut"
+              Directory="ProgramMenuFolder"
+              Name="OffgamerPC Launcher"
+              Description="Game launcher and solution manager for OffgamerPC"
+              WorkingDirectory="INSTALLFOLDER"
+              Icon="LauncherIcon.ico"
+              Advertise="yes" />
+          </File>
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="OffgamerPC Launcher" Level="1">
+      <ComponentRef Id="LauncherExecutableComponent" />
+      <ComponentGroupRef Id="PublishedFiles" />
+    </Feature>
+  </Package>
+</Wix>

@@ -1,0 +1,32 @@
+name: Validar proyecto
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: OffgamerPC_LAUNCH
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: OffgamerPC_LAUNCH/global.json
+
+      - name: Restaurar, compilar y probar
+        run: ./tools/ci.ps1

@@ -1,0 +1,32 @@
+<Project Sdk="WixToolset.Sdk/6.0.0">
+  <PropertyGroup>
+    <OutputName>OffgamerPC Launcher Setup</OutputName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <InstallerVersion Condition="'$(InstallerVersion)' == ''">1.0.0</InstallerVersion>
+    <LauncherConfiguration Condition="'$(LauncherConfiguration)' == ''">$(Configuration)</LauncherConfiguration>
+    <LauncherRuntimeIdentifier Condition="'$(LauncherRuntimeIdentifier)' == ''">win-x64</LauncherRuntimeIdentifier>
+    <LauncherSelfContained Condition="'$(LauncherSelfContained)' == ''">true</LauncherSelfContained>
+    <UpdateRepositoryUrl Condition="'$(UpdateRepositoryUrl)' == ''">https://github.com/AnthonyTQM/OffgamerPC_LAUNCH</UpdateRepositoryUrl>
+    <LauncherProject>$(MSBuildProjectDirectory)\..\OffgamerPC_LAUNCH.csproj</LauncherProject>
+    <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)publish\win-x64</PublishDir>
+    <DefineConstants>InstallerVersion=$(InstallerVersion);PublishDir=$(PublishDir)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Product.wxs" />
+  </ItemGroup>
+
+  <Target Name="PublishLauncher" BeforeTargets="GeneratePublishedFilesFragment">
+    <RemoveDir Directories="$(PublishDir)" Condition="Exists('$(PublishDir)')" />
+    <MakeDir Directories="$(PublishDir)" />
+    <Exec Command="dotnet publish &quot;$(LauncherProject)&quot; -c $(LauncherConfiguration) -r $(LauncherRuntimeIdentifier) --self-contained $(LauncherSelfContained) -p:UpdateRepositoryUrl=&quot;$(UpdateRepositoryUrl)&quot; -o &quot;$(PublishDir)&quot;" />
+  </Target>
+
+  <Target Name="GeneratePublishedFilesFragment" BeforeTargets="BeforeBuild">
+    <Exec Command="powershell -ExecutionPolicy Bypass -Command &quot;&amp; '$(MSBuildProjectDirectory)\..\tools\generate-installer-files.ps1' -PublishDir '$(PublishDir)' -OutputFile '$(MSBuildProjectDirectory)\GeneratedFiles.wxs'&quot;" />
+    <ItemGroup>
+      <Compile Include="$(MSBuildProjectDirectory)\GeneratedFiles.wxs" />
+    </ItemGroup>
+  </Target>
+</Project>
